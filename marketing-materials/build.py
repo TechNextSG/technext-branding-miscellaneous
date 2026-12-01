@@ -17,7 +17,7 @@ import fitz  # PyMuPDF
 import segno
 from PIL import Image
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent if (Path(__file__).resolve().parent.parent / "business-cards").exists() else Path("G:/Shared drives/Marketing/02. TechNext Folder/01. TechNext Marketing Hub/02. TechNext Branding Miscellaneous/marketing-materials")
 REPO = HERE.parent
 BC = REPO / "business-cards"
 OUT = Path(os.environ.get("TN_OUT", r"C:\Users\leuss\ClaudeWork\qa\pia-dec01\materials"))
@@ -606,38 +606,36 @@ def solid_logo_svg_file(path, fill, w_mm, kind="logo"):
     inner = svg_inner("logo-h-white.svg" if kind == "logo" else "plane-white.svg", fill)
     Path(path).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_mm}mm" height="{h:.3f}mm" viewBox="{vb}">{inner}</svg>', encoding="utf8")
 
+def _side(title, sub, svg, notes, tag, png, page_no=None):
+    return (f'<div style="position:absolute;inset:0;background:#fff;font-family:Inter">'
+            f'<div style="position:absolute;left:12mm;top:9mm;font:800 15pt var(--font-display);color:{INK}">{title}</div>'
+            f'<div style="position:absolute;left:12mm;top:18mm;font-size:8.5pt;color:#4C4C63">{sub}</div>'
+            f'<div style="position:absolute;left:6mm;top:26mm;width:180mm">{svg}</div>'
+            f'<div style="position:absolute;left:190mm;top:32mm;width:98mm;font-size:8.5pt;line-height:1.55;color:{INK}">{notes}</div></div>')
+
+def _h(t): return f'<b style="font-family:var(--font-display)">{t}</b><br>'
+
 def build_jacket():
+    import garments as G
     n = "04"; stats = {}
-    for wmm in (75, 90):
-        h = wmm * LOGO_AR
-        solid_logo_svg_file(FILES / f"{n}-technext-jacket-logo-{wmm}mm-white-thread.svg", "#FFFFFF", wmm)
-        inner = f'<svg viewBox="0 0 1275 176" style="width:{wmm}mm;height:{h:.3f}mm;display:block">{svg_inner("logo-h-white.svg", "#000000")}</svg>'
-        pdf = art_pdf(inner, wmm, round(h, 3), f"jacket-logo-{wmm}")
-        nm = f"{n}-technext-jacket-logo-{wmm}mm-vector.pdf"
-        shutil.copyfile(pdf, FILES / nm); expect(FILES / nm, wmm, round(h, 3), 1)
-        stats[wmm] = thinnest_mm("logo-h-white.svg", wmm)
-    (OUT / "stats-blazer.json").write_text(json.dumps(stats))
-    html = (f'<div style="position:absolute;inset:0;background:#EAF0FB"><div style="position:absolute;left:4mm;top:4mm;width:140mm">{jacket_svg("front")}</div>'
-            f'<div style="position:absolute;left:152mm;top:4mm;width:140mm">{jacket_svg("back")}</div></div>')
-    pdf = garment_doc(html, 296, 128, "jacket-mock")
+    wmm = G.JLOGO["w"]; h = wmm * LOGO_AR
+    solid_logo_svg_file(FILES / f"{n}-technext-jacket-logo-{wmm}mm-white-thread.svg", "#FFFFFF", wmm)
+    inner = f'<svg viewBox="0 0 1275 176" style="width:{wmm}mm;height:{h:.3f}mm;display:block">{svg_inner("logo-h-white.svg", "#000000")}</svg>'
+    pdf = art_pdf(inner, wmm, round(h, 3), f"jacket-logo-{wmm}")
+    nm = f"{n}-technext-jacket-logo-{wmm}mm-vector.pdf"
+    shutil.copyfile(pdf, FILES / nm); expect(FILES / nm, wmm, round(h, 3), 1)
+    (OUT / "stats-blazer.json").write_text(json.dumps({wmm: thinnest_mm("logo-h-white.svg", wmm)}))
+    html = f'<div style="position:absolute;inset:0;background:#EAF0FB"><div style="position:absolute;left:4mm;top:5mm;width:288mm">{G.jacket_pair_svg()}</div></div>'
+    pdf = garment_doc(html, 296, 148, "jacket-mock")
     pdf_png(pdf, IMG / "jacket-mockup.png", 150, 0)
     shutil.copyfile(IMG / "jacket-mockup.png", FILES / f"{n}-technext-jacket-mockup.png")
-    lh = 75 * LOGO_AR
-    lx = CX + 100
-    dg = (cl(CX, 10, 720) + f'<path d="M365,60 L515,60" stroke="{PINK}" stroke-width="2" stroke-dasharray="3 5"/>' +
-          dim_v(610, 60, 200, "140 mm", left=False) +
-          f'<path d="M{lx-37.5},200 L610,200" stroke="{PINK}" stroke-width="1.2" stroke-dasharray="3 4"/>' +
-          f'<rect x="{lx-37.5}" y="200" width="75" height="{lh:.2f}" fill="none" stroke="{PINK}" stroke-width="1" stroke-dasharray="4 3"/>' +
-          dim_h(lx - 37.5, lx + 37.5, 245, "75 mm", above=False) +
-          dim_h(CX, lx, 300, "100 mm to logo centre", above=False))
-    sheet = (f'<div style="position:absolute;inset:0;background:#fff;font-family:Inter">'
-             f'<div style="position:absolute;left:12mm;top:9mm;font:800 15pt var(--font-display);color:{INK}">TechNext black jacket - embroidery placement (front only)</div>'
-             f'<div style="position:absolute;left:12mm;top:18mm;font-size:8.5pt;color:#4C4C63">Left chest logo 75 mm wide (alt 90 mm), white thread. Back: blank, no print. Size M flat lay, 1 unit = 1 mm. Indicative: supplier to confirm on the actual garment.</div>'
-             f'<div style="position:absolute;left:8mm;top:26mm;width:172mm">{jacket_svg("front", w="100%", extra=dg)}</div>'
-             f'<div style="position:absolute;left:190mm;top:32mm;width:98mm;font-size:8.5pt;line-height:1.55;color:{INK}">'
-             f'<b style="font-family:var(--font-display)">Main logo (left chest)</b><br>Horizontal logo, width 75 mm (alt 90 mm), height {lh:.1f} mm.<br>Top edge 140 mm below the shoulder-neck point (HPS), centre 100 mm from centre front on the wearer\'s left (the right side of the front view).<br><br>'
-             f'<b style="font-family:var(--font-display)">Thread</b><br>White on black. Embroiderer to match the nearest thread to white. Logo artwork is flat single colour, no gradients.<br><br>'
-             f'<b style="font-family:var(--font-display)">Back and sleeves</b><br>Blank. No embroidery or print on the back, sleeves, collar or cuffs.</div></div>')
+    L = G.JLOGO
+    notes = (_h("Main logo (left chest)") + f"Horizontal logo, {L['w']} mm wide x {h:.1f} mm high, level, white thread.<br>Top edge {L['top']} mm below the shoulder-neck point (HPS), about level with the upper chest and well clear of the collar. Centre {L['cx']} mm from the zip, on the wearer's left (right side of this view).<br><br>"
+             + _h("Garment (size M flat)") + f"Chest {G.J['chest']} mm, body length {G.J['length']} mm from HPS, stand collar {G.J['collar']} mm, sleeve {G.J['sleeve']} mm, 60 mm rib waistband, {G.J['cuff_w']} x {G.J['cuff_h']} mm rib cuffs.<br><br>"
+             + _h("Thread") + "White on black. Embroiderer matches the nearest thread to white. Flat single colour, no gradients.<br><br>"
+             + _h("Back and sleeves") + "Blank. No embroidery or print on the back, sleeves, collar or cuffs.")
+    sheet = _side("TechNext black jacket - embroidery placement (front only)", "Left chest logo, white thread. Size M flat lay, 1 unit = 1 mm. Indicative: supplier to confirm on the actual garment.",
+                  G.jacket_svg("front", extra=G.jacket_dims(), vb="-560 -100 1160 810"), notes, "jacket-place", "jacket-placement")
     pdf = garment_doc(sheet, 297, 210, "jacket-place")
     nm = f"{n}-technext-jacket-placement-diagram.pdf"
     shutil.copyfile(pdf, FILES / nm); expect(FILES / nm, 297, 210, 1)
@@ -645,40 +643,36 @@ def build_jacket():
     save_expect()
 
 def build_tshirt():
-    n = "05"
+    import garments as G
+    n = "05"; Lg = G.TEE_LOGO; wmm = Lg["w"]; h = wmm * LOGO_AR
     for colour, fill in (("blue", BLUE), ("white", "#FFFFFF")):
-        h = 90 * LOGO_AR
-        solid_logo_svg_file(FILES / f"{n}-technext-tshirt-chest-logo-90mm-{colour}-print.svg", fill, 90)
-        inner = f'<svg viewBox="0 0 1275 176" style="width:90mm;height:{h:.3f}mm;display:block">{svg_inner("logo-h-white.svg", fill)}</svg>'
-        pdf = art_pdf(inner, 90, round(h, 3), f"tee-chest-{colour}")
-        nm = f"{n}-technext-tshirt-chest-logo-90mm-{colour}-print"
-        shutil.copyfile(pdf, FILES / f"{nm}.pdf"); expect(FILES / f"{nm}.pdf", 90, round(h, 3), 1)
+        solid_logo_svg_file(FILES / f"{n}-technext-tshirt-chest-logo-{wmm}mm-{colour}-print.svg", fill, wmm)
+        inner = f'<svg viewBox="0 0 1275 176" style="width:{wmm}mm;height:{h:.3f}mm;display:block">{svg_inner("logo-h-white.svg", fill)}</svg>'
+        pdf = art_pdf(inner, wmm, round(h, 3), f"tee-chest-{colour}")
+        nm = f"{n}-technext-tshirt-chest-logo-{wmm}mm-{colour}-print"
+        shutil.copyfile(pdf, FILES / f"{nm}.pdf"); expect(FILES / f"{nm}.pdf", wmm, round(h, 3), 1)
         pdf_png(pdf, FILES / f"{nm}-300dpi.png", 300, 0, alpha=True)
     for colour in ("white", "black", "blue"):
-        html = (f'<div style="position:absolute;inset:0;background:#EAF0FB"><div style="position:absolute;left:4mm;top:6mm;width:140mm">{tee_svg(colour, "front")}</div>'
-                f'<div style="position:absolute;left:152mm;top:6mm;width:140mm">{tee_svg(colour, "back")}</div></div>')
-        pdf = garment_doc(html, 296, 138, f"tee-mock-{colour}")
+        html = f'<div style="position:absolute;inset:0;background:#EAF0FB"><div style="position:absolute;left:4mm;top:5mm;width:288mm">{G.tee_pair_svg(colour)}</div></div>'
+        pdf = garment_doc(html, 296, 136, f"tee-mock-{colour}")
         pdf_png(pdf, IMG / f"tshirt-mockup-{colour}.png", 150, 0)
         shutil.copyfile(IMG / f"tshirt-mockup-{colour}.png", FILES / f"{n}-technext-tshirt-mockup-{colour}-shirt.png")
-    lx = CX + 100; lh = 90 * LOGO_AR
-    f_extra = (cl(CX, 6, 780) + f'<path d="M150,60 L{CX+175},60" stroke="{PINK}" stroke-width="2" stroke-dasharray="3 5"/>' +
-               f'<text x="170" y="48" font-family="Inter" font-weight="600" font-size="19" fill="{PINK}">shoulder-neck point (HPS) line</text>' +
-               dim_v(640, 60, 150, "90 mm", left=False) + f'<path d="M{lx-45},150 L640,150" stroke="{PINK}" stroke-width="1.2" stroke-dasharray="3 4"/>' +
-               f'<rect x="{lx-45}" y="150" width="90" height="{lh:.2f}" fill="none" stroke="{PINK}" stroke-width="1" stroke-dasharray="4 3"/>' +
-               dim_h(lx - 45, lx + 45, 200, "90 mm", above=False) + dim_h(CX, lx, 262, "100 mm to logo centre", above=False))
-    sheet = (f'<div style="position:absolute;inset:0;background:#fff">'
-             f'<div style="position:absolute;left:12mm;top:9mm;font:800 15pt var(--font-display);color:{INK}">TechNext T-shirt - print placement (front only)</div>'
-             f'<div style="position:absolute;left:12mm;top:18mm;font-size:8.5pt;color:#4C4C63">Left chest logo 90 mm wide. Back: blank, no print. Adult size M flat lay, 1 unit = 1 mm. Indicative: confirm on the garment size run.</div>'
-             f'<div style="position:absolute;left:8mm;top:26mm;width:172mm">{tee_svg("white", "front", w="100%", extra=f_extra)}</div>'
-             f'<div style="position:absolute;left:190mm;top:32mm;width:98mm;font-size:8.5pt;line-height:1.55;color:{INK}">'
-             f'<b style="font-family:var(--font-display)">Front</b><br>Logo 90 mm x {lh:.1f} mm, one flat colour. Top edge 90 mm below the shoulder-neck point (HPS), centre 100 mm from centre front on the wearer\'s left (the right side of the front view).<br><br>'
-             f'<b style="font-family:var(--font-display)">Colourways</b><br>White shirt: blue logo #3167CA.<br>Black shirt: white logo.<br>Blue shirt #3167CA: white logo.<br><br>'
-             f'<b style="font-family:var(--font-display)">Back</b><br>Blank. No print on the back, sleeves or collar.<br><br>'
-             f'<b style="font-family:var(--font-display)">Method</b><br>Silkscreen or DTF, single flat colour. Printer: match to a hard proof; we approve the proof before the run.</div></div>')
-    pdf = garment_doc(sheet, 297, 210, "tee-place")
+    cw = {"white": ("White shirt", "blue logo #3167CA"), "black": ("Black shirt", "white logo"), "blue": ("Blue shirt #3167CA", "white logo")}
+    pages = []
+    for colour in ("white", "black", "blue"):
+        notes = (_h("Front - " + cw[colour][0]) + f"Logo {wmm} mm x {h:.1f} mm, one flat colour ({cw[colour][1]}), level, on the wearer's left chest.<br>Top edge {Lg['top']} mm below the shoulder-neck point (HPS), about 9 cm below the collar seam. Centre {Lg['cx']} mm from centre front (halfway between centre front and the armhole).<br><br>"
+                 + _h("Garment (size M flat)") + f"Chest {G.T['chest']} mm, body length {G.T['length']} mm from HPS, neck width {G.T['neck_w']} mm, front neck drop {G.T['neck_drop']} mm to the collar seam, set-in short sleeves {G.T['sleeve']} mm.<br><br>"
+                 + _h("Back") + "Blank. No print on the back, sleeves or collar.<br><br>"
+                 + _h("Method") + "Silkscreen or DTF, single flat colour. Printer: match to a hard proof; we approve the proof before the run.")
+        sheet = _side(f"TechNext T-shirt, {cw[colour][0].lower()} - print placement (front only)", "Left chest logo. Adult size M flat lay, 1 unit = 1 mm. Indicative: confirm on the garment size run.",
+                      G.tee_svg(colour, "front", extra=G.tee_dims(colour), vb="-560 -50 1160 810"), notes, "", "")
+        pages.append(f'<div style="position:absolute;left:0;top:0;width:297mm;height:210mm;overflow:hidden">{sheet}</div>')
+    pdf = WORK / "tee-place.pdf"
+    chrome_pdf_pages(pages, 297, 210, "body{background:#fff}", pdf, "tee-place", "#fff")
     nm = f"{n}-technext-tshirt-placement-diagram.pdf"
-    shutil.copyfile(pdf, FILES / nm); expect(FILES / nm, 297, 210, 1)
-    pdf_png(pdf, IMG / "tshirt-placement.png", 130, 0)
+    shutil.copyfile(pdf, FILES / nm); expect(FILES / nm, 297, 210, 3)
+    for i, colour in enumerate(("white", "black", "blue")):
+        pdf_png(pdf, IMG / f"tshirt-placement-{colour}.png", 130, i)
     save_expect()
 
 def cmd_garments():
@@ -1406,7 +1400,7 @@ def copy_verify(src, dst):
 def cmd_publish():
     """copy to the repo folder and the Drive print folder, md5-verify. Superseded files in Drive go to '00. old' (never deleted)."""
     bad = 0
-    copy_verify(OUT / "index.html", HERE / "index.html")
+    copy_verify(OUT / "index.html", HERE / "index.html")  # page: python page2.py
     names = {f.name for f in FILES.iterdir()}
     for f in sorted(FILES.iterdir()):
         bad += not copy_verify(f, HERE / "files" / f.name)
@@ -1415,6 +1409,13 @@ def cmd_publish():
             f.unlink(); print("removed from repo files/ (superseded):", f.name)
     for f in sorted(IMG.iterdir()):
         bad += not copy_verify(f, HERE / "img" / f.name)
+    inames = {f.name for f in IMG.iterdir()}
+    for f in (HERE / "img").iterdir():
+        if f.name not in inames:
+            f.unlink(); print("removed from repo img/ (superseded):", f.name)
+    for sc in ("build.py", "garments.py", "page2.py"):
+        if (OUT / sc).exists() and (OUT / sc).resolve() != (HERE / sc).resolve():
+            bad += not copy_verify(OUT / sc, HERE / sc)
     old = DRIVE_DIR / "00. old"; old.mkdir(parents=True, exist_ok=True)
     def archive(p):
         dst = old / p.name
