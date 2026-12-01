@@ -1,3 +1,6 @@
 # Raw working input (originals already published under sig/ and backgrounds/)
 asset/
 .claude/
+
+# Superseded versions kept on Drive only
+_old-2026-12-01/

@@ -110,16 +110,15 @@ label.f input:focus{outline:2px solid var(--blue-100);border-color:var(--blue)}
 .front .contacts{display:grid;gap:5px}
 .front .row{display:flex;align-items:center;gap:7px;font-size:8.3px;font-weight:500;color:#1F1F3D;line-height:1.2;white-space:nowrap}
 .front .row.addr{white-space:normal;align-items:flex-start}
-.front .ic{width:12px;height:12px;border-radius:50%;background:#EAF0FB;display:flex;align-items:center;justify-content:center;flex:none}
-.front .ic svg{width:6.6px;height:6.6px;display:block}
+.front .ic{width:10px;height:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.front .ic svg{width:9.5px;height:9.5px;display:block}
 
 /* back: brand */
 .card.back{background:linear-gradient(135deg,#4379DB 0%,#3167CA 42%,#1E4691 100%)}
 .back .center{position:absolute;left:0;right:0;top:0;bottom:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .back .logo{width:186px;height:auto;display:block}
 .back .line{width:26px;height:1.5px;border-radius:2px;background:#6FA0F5;margin:13px 0 10px}
-.back .tag{font-size:7px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#fff}
-.back .center .svc{margin-top:4px;font-size:5.6px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#C9D9FA}
+.back .tag{font-size:9.2px;line-height:1.38;font-weight:600;letter-spacing:.005em;text-align:center;color:#fff}
 .back .url{position:absolute;left:0;right:0;bottom:17px;text-align:center;font-family:var(--font-display);font-size:7.6px;font-weight:700;letter-spacing:.1em;color:#DDE7F8}
 
 /* header nav + tool tabs */
@@ -257,8 +256,7 @@ header.top .back a{white-space:nowrap}
 .idc-note b{color:#1E4691;font-weight:700}
 .idc-bf{position:absolute;left:-20px;right:-20px;bottom:-20px;height:50px;padding:0 20px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5px;background:linear-gradient(135deg,#4379DB 0%,#3167CA 45%,#1E4691 100%)}
 .idc-bf b{font-family:var(--font-display);font-size:7.4px;font-weight:700;letter-spacing:.1em;color:#fff}
-.idc-bf small{font-size:4.2px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#DDE7F8}
-.idc-bf small.idc-svc{font-weight:500;color:#C9D9FA}
+.idc-bf small{font-size:5px;line-height:1.35;font-weight:600;letter-spacing:.01em;text-align:center;color:#DDE7F8}
 
 
 @media (max-width:900px){
@@ -430,8 +428,8 @@ header.top .back a{white-space:nowrap}
     {id:'pia', name:'Pia Cachola', title:'General Manager', phone:'+63 968 166 1180', email:'admin@technext.asia', web:'technext.asia', addr:''}
   ];
   var COMPANY = 'TechNext Pte. Ltd.';
-  var TAGLINE = 'Odoo ERP Solution and AI Automation';
-  var SERVICES = 'IoT \u00b7 Apps \u00b7 Networks';
+  var TAGLINE = 'We advise first, then deliver the whole solution.';   // brand line (1 Dec 2026)
+  function tagHTML(){ var i = TAGLINE.indexOf(', '); return esc(TAGLINE.slice(0, i + 1)) + '<br>' + esc(TAGLINE.slice(i + 2)); }
   var KEY = 'tn-bizcards-v1';
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -446,10 +444,10 @@ header.top .back a{white-space:nowrap}
   function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
   var ICONS = {
-    phone:'<svg viewBox="0 0 24 24"><path fill="#3167CA" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
-    mail:'<svg viewBox="0 0 24 24"><path fill="#3167CA" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 7.2L20 6H4zm0 2.4L4 8.4V18h16V8.4z"/></svg>',
-    web:'<svg viewBox="0 0 24 24"><path fill="#3167CA" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8 8 0 0 1 18.9 8zM12 4.04A14 14 0 0 1 13.91 8h-3.82A14 14 0 0 1 12 4.04zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4zm.82 2h2.95a15.7 15.7 0 0 0 1.38 3.56A8 8 0 0 1 5.08 16zM8.03 8H5.08a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8zM12 19.96A14 14 0 0 1 10.09 16h3.82A14 14 0 0 1 12 19.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56A15.7 15.7 0 0 0 15.97 16h2.95a8 8 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4z"/></svg>',
-    pin:'<svg viewBox="0 0 24 24"><path fill="#3167CA" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'
+    phone:'<svg viewBox="0 0 24 24" fill="none" stroke="#3167CA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+    mail:'<svg viewBox="0 0 24 24" fill="none" stroke="#3167CA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 7 9 6.5L21 7"/></svg>',
+    web:'<svg viewBox="0 0 24 24" fill="none" stroke="#3167CA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.6 3.9 5.8 3.9 9.5s-1.3 6.9-3.9 9.5c-2.6-2.6-3.9-5.8-3.9-9.5S9.4 5.1 12 2.5z"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="#3167CA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
   };
 
   function vcard(p){
@@ -477,7 +475,7 @@ header.top .back a{white-space:nowrap}
     if (p.web.trim())   rows += '<div class="row"><span class="ic">'+ICONS.web+'</span>'+esc(p.web)+'</div>';
     if (p.addr.trim())  rows += '<div class="row addr"><span class="ic">'+ICONS.pin+'</span>'+esc(p.addr)+'</div>';
     return '<div class="card front'+(opts.bleed?' bleed':'')+'"><div class="safe">'+
-      '<div class="grid"></div><svg class="bg" viewBox="0 0 350 200" aria-hidden="true"><line x1="146" y1="58" x2="240" y2="58" stroke="#3167CA" stroke-opacity=".18" stroke-width=".5"/><g fill="#3167CA" fill-opacity=".08"><rect x="150" y="44" width="7" height="14" rx="1"/><rect x="163" y="38" width="7" height="20" rx="1"/><rect x="176" y="41" width="7" height="17" rx="1"/><rect x="189" y="32" width="7" height="26" rx="1"/><rect x="202" y="35" width="7" height="23" rx="1"/><rect x="215" y="26" width="7" height="32" rx="1"/><rect x="228" y="20" width="7" height="38" rx="1"/></g><polyline points="153.5,39 166.5,33 179.5,36 192.5,27 205.5,30 218.5,21 231.5,15" fill="none" stroke="#3167CA" stroke-opacity=".3" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3167CA" fill-opacity=".4"><circle cx="153.5" cy="39" r="1.3"/><circle cx="179.5" cy="36" r="1.3"/><circle cx="205.5" cy="30" r="1.3"/><circle cx="231.5" cy="15" r="1.3"/><circle cx="231.5" cy="15" r="1.3"/></g></svg>'+
+      '<div class="grid"></div>'+
       '<div class="band">'+(opts.qr
         ? '<div class="qrbox">'+qrSvg(vcard(p))+'</div><span class="cap">Scan to save</span>'
         : '<img class="mark" src="plane-white.svg" alt="">')+'</div>'+
@@ -492,7 +490,7 @@ header.top .back a{white-space:nowrap}
   function backHTML(opts){
     return '<div class="card back'+(opts.bleed?' bleed':'')+'"><div class="safe">'+
       '<div class="grid"></div><svg class="bg" viewBox="0 0 350 200" aria-hidden="true"><defs><linearGradient id="barea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M-20 186 C 20 180, 45 168, 75 169 S 135 152, 170 152 S 235 131, 268 131 S 330 110, 370 102 L370 225 L-20 225Z" fill="url(#barea)"/><path d="M-20 186 C 20 180, 45 168, 75 169 S 135 152, 170 152 S 235 131, 268 131 S 330 110, 370 102" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8" stroke-linecap="round"/><g fill="#fff" fill-opacity=".5"><circle cx="75" cy="169" r="1.5"/><circle cx="170" cy="152" r="1.5"/><circle cx="268" cy="131" r="1.5"/></g><g stroke="#fff" stroke-opacity=".12" stroke-width=".5" stroke-dasharray="1.5 2"><line x1="75" y1="169" x2="75" y2="222"/><line x1="268" y1="131" x2="268" y2="222"/></g></svg>'+
-      '<div class="center"><img class="logo" src="logo-h-white.svg" alt="TechNext"><div class="line"></div><div class="tag">'+esc(TAGLINE)+'</div><div class="svc">'+esc(SERVICES)+'</div></div>'+
+      '<div class="center"><img class="logo" src="logo-h-white.svg" alt="TechNext"><div class="line"></div><div class="tag">'+tagHTML()+'</div></div>'+
       '<div class="url">technext.asia</div>'+
     '</div></div>';
   }
@@ -536,7 +534,7 @@ header.top .back a{white-space:nowrap}
     var b = e.target.closest('.chip'); if (!b) return;
     if (b.dataset.id === '__add'){
       var id = 'p' + Date.now();
-      state.people.push({id:id, name:'New Person', title:'Job Title', phone:'+63 ', email:'@technext.asia', web:'technext.asia', addr:''});
+      state.people.push({id:id, name:'New Person', title:'Job Title', phone:'+63 ', email:'name@technext.asia', web:'technext.asia', addr:''});
       state.cur = id;
     } else state.cur = b.dataset.id;
     save(); renderAll();
@@ -658,9 +656,9 @@ header.top .back a{white-space:nowrap}
     {id:'pia', name:'Pia Cachola', title:'General Manager', dept:'Management', office:'Taguig City, Metro Manila', idno:'TN-0002', blood:'', issued:'2026-10-01', expires:'2027-09-30', ecName:'', ecPhone:''}
   ];
   var VIEW0 = {zoom:1, px:0, py:0, bright:0, contrast:1, bg:'blue'};
-  var COMPANY = 'TechNext Pte. Ltd.';
-  var TAGLINE = 'Odoo ERP Solution and AI Automation';
-  var SERVICES = 'IoT \u00b7 Apps \u00b7 Networks';
+  var COMPANY = 'TECHNEXT PTE. LTD.';
+  var TAGLINE = 'We advise first, then deliver the whole solution.';   // brand line (1 Dec 2026)
+  function tagHTML(){ var i = TAGLINE.indexOf(', '); return esc(TAGLINE.slice(0, i + 1)) + '<br>' + esc(TAGLINE.slice(i + 2)); }
   var KEY = 'tn-idcards-v2', OLDKEY = 'tn-idcards-v1';
   var FIELDS = ['name','title','dept','office','idno','blood','issued','expires','ecName','ecPhone'];
   var FW = 128, FH = 150;   // photo frame on the card, CSS px
@@ -828,7 +826,7 @@ header.top .back a{white-space:nowrap}
         '<div class="idc-sig"><i></i><small>Authorised signature</small></div>'+
         '<div class="idc-note">This card is the property of <b>'+COMPANY+'</b> and must be shown on request. If found, please return it to 261 Waterloo Street #03-36, Singapore 180261 or email hello@technext.asia.</div>'+
       '</div>'+
-      '<div class="idc-bf"><b>technext.asia</b><small>'+esc(TAGLINE)+'</small><small class="idc-svc">'+esc(SERVICES)+'</small></div>'+
+      '<div class="idc-bf"><b>technext.asia</b><small>'+tagHTML()+'</small></div>'+
     '</div></div>';
   }
   function hydrate(root){
