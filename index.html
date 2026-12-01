@@ -106,6 +106,15 @@ section{padding:clamp(22px,3vw,36px) 0;scroll-margin-top:112px}
 .preview .lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .preview .lbl::after{content:"";flex:1;height:1px;background:var(--line)}
 .paper{overflow-x:auto;padding:4px 2px 8px}
+[hidden]{display:none!important}
+.sigstyle{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm)}
+.sigstyle label{position:relative;display:block;text-align:center;font-size:13px;font-weight:600;color:var(--ink-2);padding:8px 6px;border-radius:7px;cursor:pointer;line-height:1.25}
+.sigstyle input{position:absolute;opacity:0;pointer-events:none}
+.sigstyle input:checked+span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--blue);color:#fff}
+.sigstyle label:has(input:focus-visible){outline:3px solid var(--blue-300);outline-offset:2px}
+.opt{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;color:var(--ink-2);line-height:1.4;cursor:pointer}
+.opt input{margin-top:2px;width:16px;height:16px;accent-color:var(--blue);flex:none}
+.opts{display:flex;flex-direction:column;gap:9px}
 
 /* tutorials */
 .tut{border-top:1px solid var(--line);background:#FBFCFE}
@@ -301,19 +310,31 @@ footer .right{margin-left:auto}
         <div class="t"><b>Signature generator <span class="pill">Gmail + Odoo</span></b><span>Logo, icons and banner load from this page&rsquo;s hosted files. Paste, never re-upload.</span></div>
         <button class="btn" id="btn-export" type="button" onclick="exportSignature('btn-export')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>Export HTML</button>
         <button class="btn" id="btn-odoo" type="button" onclick="copyOdooSignature('btn-odoo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>Copy for Odoo</button>
-        <button class="btn p" id="btn-custom" type="button" onclick="copySignature('sig-template', 'btn-custom')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy for Gmail</button>
+        <button class="btn p" id="btn-custom" type="button" onclick="copyActiveSignature('btn-custom')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy for Gmail</button>
       </div>
       <div class="sig">
         <div class="form">
+          <div class="field"><label id="lbl-style">Signature style</label>
+            <div class="sigstyle" role="radiogroup" aria-labelledby="lbl-style">
+              <label><input type="radio" name="sig-style" value="new" checked onchange="renderSigStyle()"><span>New (Dec 2026)</span></label>
+              <label><input type="radio" name="sig-style" value="classic" onchange="renderSigStyle()"><span>Classic</span></label>
+            </div>
+          </div>
           <div class="field"><label for="f-name">Full name</label><input type="text" id="f-name" placeholder="e.g. John del Monte" autocomplete="name" oninput="updateSigTemplate()"></div>
           <div class="field"><label for="f-role">Job title</label><input type="text" id="f-role" placeholder="e.g. Sales Executive" autocomplete="organization-title" oninput="updateSigTemplate()"></div>
           <div class="field"><label for="f-phone">Phone / WhatsApp</label><input type="tel" id="f-phone" placeholder="+63 000 000 0000" autocomplete="tel" oninput="updateSigTemplate()"></div>
           <div class="field"><label for="f-email">Email</label><input type="email" id="f-email" placeholder="name@technext.asia" autocomplete="email" oninput="updateSigTemplate()"></div>
-          <p class="hint">Name and title turn upper-case automatically. Your phone number becomes a WhatsApp link; a local PH mobile (09&hellip;) is converted to +63.</p>
+          <div class="opts" id="v2-opts">
+            <label class="opt"><input type="checkbox" id="o-wa" checked onchange="updateSigTemplate()"><span>Show the <b>WhatsApp Business</b> link (uses your phone number)</span></label>
+            <label class="opt"><input type="checkbox" id="o-banner" checked onchange="updateSigTemplate()"><span>Show the slim <b>5 Days* BIR CAS Set-Up</b> banner</span></label>
+          </div>
+          <p class="hint" id="hint-v2">Name and title stay as you type them. Your phone number also becomes the WhatsApp link; a local PH mobile (09&hellip;) is converted to +63.</p>
+          <p class="hint" id="hint-classic" hidden>Name and title turn upper-case automatically. Your phone number becomes a WhatsApp link; a local PH mobile (09&hellip;) is converted to +63.</p>
         </div>
         <div class="preview">
           <div class="lbl">Live preview</div>
           <div class="paper">
+<div id="sig-classic" hidden>
 <div id="sig-template"><table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;border-collapse:collapse;">
   <tr>
     <!-- Info -->
@@ -390,13 +411,16 @@ footer .right{margin-left:auto}
     </tr>
   </table>
   </div>
+</div>
+<div id="sig-v2"></div>
           </div>
         </div>
       </div>
       <details class="tut">
         <summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>Tutorial <small>Gmail, Odoo and your Google profile picture</small></summary>
         <div class="tut-body">
-          <div class="tut-col">
+          <div class="note" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><b>New (Dec 2026)</b> is the default: logo, name, one compact contact block, an optional WhatsApp Business link and an optional slim banner. Switch to <b>Classic</b> to get the previous signature. Fill in the form, then use the same buttons; both styles follow the same steps below.</span></div>
+                    <div class="tut-col">
             <h3>Add it in Gmail</h3>
             <ol class="steps">
               <li>Click <b>Copy for Gmail</b> at the top of this card.</li>
@@ -872,6 +896,119 @@ footer .right{margin-left:auto}
     else if (d.length === 11 && d.startsWith('0')) d = '63' + d.slice(1); // local PH mobile -> +63
     return d;
   }
+
+
+  // ---- New signature style (Dec 2026): compact, table-based, all links #3167CA ----
+  // Preview uses local sig/v2/ images; copies use the hosted absolute URLs.
+  function sigStyle() {
+    const r = document.querySelector('input[name="sig-style"]:checked');
+    return r ? r.value : 'new';
+  }
+
+  function v2Values() {
+    const v = (id) => document.getElementById(id).value.trim();
+    const phone = v('f-phone');
+    const digits = toWaNumber(phone || '+630000000000');
+    return {
+      name:  v('f-name') || 'Full Name',
+      role:  v('f-role') || 'Job title',
+      phone: phone || '+63 000 000 0000',
+      tel:   '+' + digits,
+      wa:    digits,
+      email: v('f-email') || 'email@technext.asia',
+      showWa:     document.getElementById('o-wa').checked,
+      showBanner: document.getElementById('o-banner').checked
+    };
+  }
+
+  function sigV2HTML(imgBase, layout) {
+    const s = v2Values();
+    const F = 'Arial,Helvetica,sans-serif';
+    const BLUE = '#3167CA', INK = '#1F1F3D', GREY = '#8A8FA3';
+    const lnk = 'color:' + BLUE + ';text-decoration:none;';
+    const lab = (t) => '<span style="font-family:' + F + ';font-size:11px;font-weight:bold;color:' + BLUE + ';letter-spacing:0.5px;">' + t + '</span>&nbsp;&nbsp;';
+    const sep = '<span style="color:#C5CAD8;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>';
+    const a = (href, text) => '<a href="' + href + '" target="_blank" rel="noopener" style="' + lnk + '">' + text + '</a>';
+    const line = (html, mt) => '<div style="margin:' + mt + 'px 0 0 0;font-family:' + F + ';font-size:12px;line-height:18px;color:' + INK + ';">' + html + '</div>';
+    const l1 = lab('M') + a('tel:' + s.tel, escHtml(s.phone)) + sep + lab('E') + a('mailto:' + escHtml(s.email), escHtml(s.email));
+    const l2 = lab('W') + a('https://technext.asia', 'technext.asia') + (s.showWa ? sep + a('https://wa.me/' + s.wa, 'WhatsApp Business') : '');
+    const info =
+      '<div style="margin:0;font-family:' + F + ';font-size:17px;line-height:21px;font-weight:bold;color:' + INK + ';">' + escHtml(s.name) + '</div>' +
+      '<div style="margin:1px 0 0 0;font-family:' + F + ';font-size:12px;line-height:17px;font-weight:bold;color:' + BLUE + ';">' + escHtml(s.role) + '</div>' +
+      line(l1, 9) + line(l2, 0) +
+      '<div style="margin:6px 0 0 0;font-family:' + F + ';font-size:11px;line-height:16px;color:' + GREY + ';">Singapore HQ&nbsp;&nbsp;|&nbsp;&nbsp;Taguig City&nbsp;&nbsp;|&nbsp;&nbsp;Ho Chi Minh City</div>';
+    const logo = '<a href="https://technext.asia" target="_blank" rel="noopener" style="text-decoration:none;"><img src="' + imgBase + 'logo-h-280.png" width="140" height="20" alt="TechNext" style="display:block;border:0;width:140px;height:20px;"></a>';
+    const bannerImg = '<a href="https://technext.asia" target="_blank" rel="noopener" style="text-decoration:none;"><img src="' + imgBase + 'banner-bir-cas-1040.png" width="520" height="44" alt="5 Days* BIR CAS Set-Up - Talk to BIR Expert Adviser" style="display:block;border:0;width:520px;max-width:100%;height:auto;"></a>';
+    const legal = '<div style="font-family:' + F + ';font-size:10px;line-height:15px;color:' + GREY + ';letter-spacing:0.3px;">TECHNEXT PTE. LTD. (UEN 202699888G)</div>';
+    if (layout === 'div') {
+      // Odoo: no tables (its editor draws borders on them), inline-block columns instead.
+      return '<div style="max-width:520px;font-family:' + F + ';color:' + INK + ';">' +
+        '<div style="display:inline-block;vertical-align:middle;width:140px;padding:2px 18px 2px 0;">' + logo + '</div>' +
+        '<div style="display:inline-block;vertical-align:middle;padding:2px 0 2px 18px;border-left:2px solid ' + BLUE + ';">' + info + '</div>' +
+        (s.showBanner ? '<div style="margin:14px 0 0 0;line-height:0;">' + bannerImg + '</div>' : '') +
+        '<div style="margin:10px 0 0 0;">' + legal + '</div></div>';
+    }
+    return '<table cellpadding="0" cellspacing="0" border="0" width="520" style="width:520px;max-width:520px;border-collapse:collapse;font-family:' + F + ';color:' + INK + ';">' +
+      '<tr>' +
+      '<td width="158" valign="middle" style="width:158px;padding:2px 18px 2px 0;border-right:2px solid ' + BLUE + ';vertical-align:middle;">' + logo + '</td>' +
+      '<td valign="middle" style="padding:2px 0 2px 18px;vertical-align:middle;">' + info + '</td>' +
+      '</tr>' +
+      (s.showBanner ? '<tr><td colspan="2" style="padding:14px 0 0 0;line-height:0;font-size:0;">' + bannerImg + '</td></tr>' : '') +
+      '<tr><td colspan="2" style="padding:10px 0 0 0;">' + legal + '</td></tr>' +
+      '</table>';
+  }
+
+  // Show the chosen style in the preview and the matching form bits.
+  function renderSigStyle() {
+    const isNew = sigStyle() === 'new';
+    const set = (id, show) => { const e = document.getElementById(id); if (e) e.hidden = !show; };
+    set('sig-classic', !isNew); set('sig-v2', isNew);
+    set('v2-opts', isNew); set('hint-v2', isNew); set('hint-classic', !isNew);
+    if (isNew) document.getElementById('sig-v2').innerHTML = sigV2HTML('sig/v2/', 'table');
+  }
+
+  // Wrap the classic helpers so every existing button keeps working for both styles.
+  const _classicUpdate = updateSigTemplate;
+  updateSigTemplate = function () { _classicUpdate(); renderSigStyle(); };
+  const _classicOdoo = odooSignatureHTML;
+  odooSignatureHTML = function () {
+    return sigStyle() === 'new' ? sigV2HTML(HOSTED_BASE + 'v2/', 'div') : _classicOdoo();
+  };
+
+  // Copy for Gmail: classic copies the preview; the new style copies its hosted-URL table.
+  async function copyActiveSignature(btnId) {
+    if (sigStyle() !== 'new') return copySignature('sig-template', btnId);
+    const btn = document.getElementById(btnId);
+    const html = sigV2HTML(HOSTED_BASE + 'v2/', 'table');
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    let ok = false;
+    if (navigator.clipboard && window.ClipboardItem) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([tmp.textContent], { type: 'text/plain' })
+        })]);
+        ok = true;
+      } catch (e) { /* fall through */ }
+    }
+    if (!ok) {
+      const holder = document.createElement('div');
+      holder.style.cssText = 'position:fixed;left:-9999px;top:0;';
+      holder.appendChild(tmp);
+      document.body.appendChild(holder);
+      const range = document.createRange();
+      range.selectNodeContents(tmp);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      ok = document.execCommand('copy');
+      sel.removeAllRanges();
+      holder.remove();
+    }
+    flashButton(btn, ok ? 'Copied' : 'Copy failed', ok);
+  }
+  renderSigStyle();
 
   // The animated logo, light or blue, at 512 px (sig/logo-animation.gif keeps its old URL with the new design).
   function downloadGif(variant, btn) {
